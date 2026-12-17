@@ -108,7 +108,7 @@ case "${PLATFORM}" in
 
     MOUNTS="-v /etc:/etc:ro \
             -v /var/lib:/var/lib:ro \
-            -v /usr/bin:/usr/bin:ro"
+            -v /usr/bin:/host/usr/bin:ro"
 
     if [ -f "/usr/bin/containerd" ] && [ ! -d "/usr/bin/containerd" ]; then
       MOUNTS="${MOUNTS} -v /usr/bin/containerd:/usr/bin/containerd:ro"
@@ -159,7 +159,7 @@ case "${PLATFORM}" in
 
       MOUNTS="-v /etc:/etc:ro \
               -v /var/lib:/var/lib:ro \
-              -v /usr/bin:/usr/bin:ro"
+              -v /usr/bin:/host/usr/bin:ro"
 
       if [ -f "/usr/bin/containerd" ] && [ ! -d "/usr/bin/containerd" ]; then
         MOUNTS="${MOUNTS} -v /usr/bin/containerd:/usr/bin/containerd:ro"
