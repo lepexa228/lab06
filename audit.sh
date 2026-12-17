@@ -15,7 +15,7 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 OS_TYPE="$(uname -s || echo unknown)"
-if [[ "$OS_TYPE" == "Linux" && "$(uname -r || true)" == *"Microsoft"* ]] || \
+if [[ "$OS_TYPE" == "Linux" && "$(uname -r || true)" == *"microsoft"* ]] || \
    [[ "${OS:-}" == "Windows_NT" ]]; then
   PLATFORM="Windows"
 else

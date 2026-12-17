@@ -14,3 +14,4 @@ audit.log
 .env
 .env.*
 secrets/
+audit_reports_first_run/
