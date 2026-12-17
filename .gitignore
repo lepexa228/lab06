@@ -1,0 +1,16 @@
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Audit results
+audit_reports/
+audit.log
+*.log
+
+# Secrets
+.env
+.env.*
+secrets/
