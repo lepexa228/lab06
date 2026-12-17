@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+WORKDIR /hello
+COPY hello.py .
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+USER 10001:10001
+
+ENTRYPOINT ["python", "hello.py"]
+CMD ["AppSec"]
