@@ -1,0 +1,41 @@
+services:
+  web:
+    image: nginx:alpine
+    user: "nginx"
+
+    ports:
+      - "127.0.0.1:8082:8080"
+
+    volumes:
+      - ./config/nginx.standalone.conf:/etc/nginx/nginx.conf:ro
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /var/cache/nginx:rw,noexec,nosuid,size=32m
+
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+
+    restart: "no"
+
+    networks:
+      - isolated
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  isolated:
+    driver: bridge

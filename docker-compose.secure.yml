@@ -1,0 +1,128 @@
+services:
+  web:
+    image: nginx:alpine
+    user: "nginx"
+
+    depends_on:
+      - app
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - ./config/nginx.secure.conf:/etc/nginx/nginx.conf:ro
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /var/cache/nginx:rw,noexec,nosuid,size=32m
+
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+
+    networks:
+      - frontend
+
+  db:
+    image: postgres:16-alpine
+
+    environment:
+      POSTGRES_DB: vulnapp
+      POSTGRES_USER: vulnuser
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+
+    secrets:
+      - postgres_password
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vulnuser -d vulnapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - backend
+
+  app:
+    image: python:3.11-alpine
+    user: "1000:1000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    working_dir: /app
+
+    volumes:
+      - ./app:/app:ro
+
+    command: ["python", "app.py"]
+
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: vulnapp
+      DB_USER: vulnuser
+      DB_PASSWORD_FILE: /run/secrets/postgres_password
+      APP_SECRET_KEY_FILE: /run/secrets/app_secret_key
+      DEBUG: "false"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+    secrets:
+      - postgres_password
+      - app_secret_key
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+
+    networks:
+      - frontend
+      - backend
+
+networks:
+  frontend:
+    driver: bridge
+
+  backend:
+    driver: bridge
+    internal: true
+
+volumes:
+  postgres_data:
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+
+  app_secret_key:
+    file: ./secrets/app_secret_key.txt
